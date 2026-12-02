@@ -26,8 +26,7 @@ public class PlaneItem extends Item {
             BlockPos p = pivot.offset(PlaneTemplate.rotate(c.off(), rot));
             BlockState s = level.getBlockState(p);
             if (!s.isAir() && !s.canBeReplaced()) {
-                if (player != null) player.displayClientMessage(Component.literal(
-                        "Не хватает места: нужна ровная свободная площадка примерно 35×30 блоков"), true);
+                if (player != null) Msg.send(player, "Не хватает места: нужна ровная свободная площадка примерно 35×30 блоков", true);
                 return InteractionResult.FAIL;
             }
         }
@@ -43,8 +42,7 @@ public class PlaneItem extends Item {
             a.setChanged();
         }
         if (player != null) {
-            player.displayClientMessage(Component.literal(
-                    "✈ Самолёт готов! Заправка: ведро воды + Shift + ПКМ. Штурвал — в кабине (нос)."), false);
+            Msg.send(player, "✈ Самолёт готов! Заправка: ведро воды + Shift + ПКМ. Штурвал — в кабине (нос).", false);
             if (!player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         }
         return InteractionResult.SUCCESS;

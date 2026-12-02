@@ -107,7 +107,7 @@ public class AircraftBlockEntity extends BlockEntity {
     private void say(ServerLevel level, String msg, boolean bar) {
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(pivot.getX(), pivot.getY(), pivot.getZ()) < 40 * 40)
-                p.displayClientMessage(Component.literal(msg), bar);
+                Msg.send(p, msg, bar);
     }
 
     private String modeName() {
@@ -117,9 +117,9 @@ public class AircraftBlockEntity extends BlockEntity {
     // ---------- взаимодействие со штурвалом ----------
     public void onUse(ServerLevel level, Player p) {
         if (p.isShiftKeyDown()) {
-            if (mode == PARKED) { p.displayClientMessage(Component.literal("Двигатель выключен. Топливо: " + fuelText()), true); return; }
+            if (mode == PARKED) { Msg.send(p, "Двигатель выключен. Топливо: " + fuelText(), true); return; }
             if (mode != FALLING && onGround(level)) { mode = PARKED; setChanged(); say(level, "Двигатель выключен", true); }
-            else p.displayClientMessage(Component.literal("В воздухе двигатель не выключить — включи автопилот или сядь"), true);
+            else Msg.send(p, "В воздухе двигатель не выключить — включи автопилот или сядь", true);
             return;
         }
         switch (mode) {
@@ -130,9 +130,9 @@ public class AircraftBlockEntity extends BlockEntity {
             case MANUAL -> mode = AUTO;
             case AUTO -> {
                 if (fuel > 0) mode = MANUAL;
-                else { p.displayClientMessage(Component.literal("Нет топлива — ручной режим недоступен"), true); return; }
+                else { Msg.send(p, "Нет топлива — ручной режим недоступен", true); return; }
             }
-            default -> { p.displayClientMessage(Component.literal("Поздно... 😬"), true); return; }
+            default -> { Msg.send(p, "Поздно... 😬", true); return; }
         }
         setChanged();
         say(level, "✈ Режим: " + modeName() + "  ⛽ " + fuelText()
@@ -146,7 +146,7 @@ public class AircraftBlockEntity extends BlockEntity {
         if (mode != PARKED && age % 10 == 0) {
             for (ServerPlayer p : level.players())
                 if (p.distanceToSqr(pivot.getX(), pivot.getY(), pivot.getZ()) < 24 * 24)
-                    p.displayClientMessage(Component.literal("✈ " + modeName() + "   ⛽ " + (mode == AUTO ? "∞" : fuelText())), true);
+                    Msg.send(p, "✈ " + modeName() + "   ⛽ " + (mode == AUTO ? "∞" : fuelText()), true);
         }
         if (mode == PARKED) return;
         if (mode == MANUAL && --fuel <= 0) {
@@ -212,14 +212,14 @@ public class AircraftBlockEntity extends BlockEntity {
         List<PlaneTemplate.Cell> cells = PlaneTemplate.cells();
         int n = cells.size();
         BlockPos[] oldP = new BlockPos[n], newP = new BlockPos[n];
-        Set<Long> oldSet = new HashSet<>(n * 2), newSet = new HashSet<>(n * 2);
+        Set<BlockPos> oldSet = new HashSet<>(n * 2), newSet = new HashSet<>(n * 2);
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (int i = 0; i < n; i++) {
             BlockPos off = cells.get(i).off();
             oldP[i] = pivot.offset(PlaneTemplate.rotate(off, rot));
             newP[i] = np.offset(PlaneTemplate.rotate(off, nr));
-            oldSet.add(oldP[i].asLong()); newSet.add(newP[i].asLong());
+            oldSet.add(oldP[i]); newSet.add(newP[i]);
             minX = Math.min(minX, oldP[i].getX()); maxX = Math.max(maxX, oldP[i].getX());
             minY = Math.min(minY, oldP[i].getY()); maxY = Math.max(maxY, oldP[i].getY());
             minZ = Math.min(minZ, oldP[i].getZ()); maxZ = Math.max(maxZ, oldP[i].getZ());
@@ -229,7 +229,7 @@ public class AircraftBlockEntity extends BlockEntity {
             BlockPos p = newP[i];
             if (!level.hasChunkAt(p)) { unloaded = true; return false; }
             if (level.isOutsideBuildHeight(p)) return false;
-            if (!oldSet.contains(p.asLong())) {
+            if (!oldSet.contains(p)) {
                 BlockState s = level.getBlockState(p);
                 if (!s.isAir() && !s.canBeReplaced()) return false;
             }
@@ -244,14 +244,14 @@ public class AircraftBlockEntity extends BlockEntity {
             if (e.isPassenger() || (e instanceof Player pl && pl.isSpectator())) continue;
             int ex = Mth.floor(e.getX()), ey = Mth.floor(e.getY()), ez = Mth.floor(e.getZ());
             for (int k = 0; k <= 4; k++)
-                if (oldSet.contains(BlockPos.asLong(ex, ey - k, ez))) { carried.add(e); break; }
+                if (oldSet.contains(new BlockPos(ex, ey - k, ez))) { carried.add(e); break; }
         }
 
         // переставляем блоки
         int ctrlFuel = fuel, ctrlMode = mode, ctrlAge = age, ctrlLoop = loop, ctrlTurn = turnCd, ctrlFall = fallStep;
         BlockPos oldPivot = pivot;
         for (int i = 0; i < n; i++)
-            if (!newSet.contains(oldP[i].asLong())) level.setBlock(oldP[i], Blocks.AIR.defaultBlockState(), 18);
+            if (!newSet.contains(oldP[i])) level.setBlock(oldP[i], Blocks.AIR.defaultBlockState(), 18);
         for (int i = 0; i < n; i++) level.setBlock(newP[i], st[i], 18);
 
         BlockPos newCtrl = np.offset(PlaneTemplate.rotate(PlaneTemplate.CONTROLLER_OFF, nr));

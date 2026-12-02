@@ -4,7 +4,7 @@ import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -43,7 +43,7 @@ public class SkylinerMod implements ModInitializer {
         PLANE_ITEM = Registry.register(BuiltInRegistries.ITEM, ik,
                 new PlaneItem(new Item.Properties().setId(ik).stacksTo(1)));
 
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(e -> e.accept(PLANE_ITEM));
 
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> AircraftBlockEntity.ALL.clear());
@@ -59,10 +59,9 @@ public class SkylinerMod implements ModInitializer {
                 if (!player.getAbilities().instabuild) player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.BUCKET));
                 sl.playSound(null, hit.getBlockPos(), net.minecraft.sounds.SoundEvents.BUCKET_EMPTY,
                         net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "⛽ Заправлено! Топливо: " + plane.fuelText()), true);
+                Msg.send(player, "⛽ Заправлено! Топливо: " + plane.fuelText(), true);
             } else {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("⛽ Бак полон"), true);
+                Msg.send(player, "⛽ Бак полон", true);
             }
             return InteractionResult.SUCCESS;
         });
