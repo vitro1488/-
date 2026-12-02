@@ -295,7 +295,7 @@ public class AircraftBlockEntity extends BlockEntity {
         say(level, "💥 САМОЛЁТ РАЗБИЛСЯ!", false);
         level.explode(null, c.x, c.y, c.z, 6f, Level.ExplosionInteraction.NONE); // урон по игрокам, блоки не ломает
 
-        RandomSource r = level.random;
+        RandomSource r = level.getRandom();
         List<BlockPos> fire = new ArrayList<>();
         for (BlockPos p : ps) {
             BlockState cur = level.getBlockState(p);

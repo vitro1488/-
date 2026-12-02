@@ -75,7 +75,7 @@ public final class PlaneTemplate {
             }
         }
         // ковровая дорожка и кресла
-        for (int z = -12; z <= 12; z++) add(m, 0, 1, z, b(Blocks.BLUE_CARPET));
+        for (int z = -12; z <= 12; z++) if (m.containsKey(new BlockPos(0, 0, z))) put(m, 0, 0, z, blue); // синяя дорожка в проходе
         for (int z = -4; z <= 8; z += 2) for (int x : new int[]{-2, -1, 1, 2}) add(m, x, 1, z, seat);
         add(m, -1, 1, -12, seat); add(m, 1, 1, -12, seat);
         // приборная панель + штурвал
