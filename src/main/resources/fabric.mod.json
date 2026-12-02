@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "skyliner",
+  "version": "${version}",
+  "name": "Skyliner — Самолёт",
+  "description": "Большой самолёт, по которому можно ходить в полёте. Топливо, автопилот, крушение.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["com.example.skyliner.SkylinerMod"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
